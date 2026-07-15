@@ -17,6 +17,7 @@
     .screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:50; }
     .screen.hidden { display:none; }
     
+    /* แก้ไข pointer-events: none ให้ทะลุไปถึง Canvas ได้ */
     .hud { position:fixed; top:1.5%; left:1.5%; right:1.5%; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:1.5%; pointer-events:none; }
     .hud-pill { background:rgba(255,255,255,0.95); border:0.3vh solid white; border-radius:1.5vh; padding:0.5vh 1.5vh; box-shadow:0 0.5vh 0 rgba(0,0,0,0.2); color:#1e2937; font-weight:700; display:flex; align-items:center; gap:1vh; justify-content:center; width: 20vw; max-width: 130px; }
     .hud-pill .label { font-size:1.2vh; opacity:0.8; }
@@ -26,34 +27,36 @@
     .progress-bar { width:100%; height:1.5vh; min-height:10px; background:rgba(255,255,255,0.6); border-radius:9999px; overflow:hidden; border:0.3vh solid white; box-shadow:0 0.5vh 1vh rgba(0,0,0,0.2); }
     .progress { height:100%; background:linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); width:100%; transition:width 0.3s linear; border-radius:9999px; }
 
-    /* โจทย์ บรรทัดเดียว */
+    /* เพิ่ม pointer-events: none เพื่อไม่ให้บังการสัมผัสหน้าจอ */
     .center-prompt { 
       position:fixed; top: 10%; left:50%; transform:translateX(-50%); 
       background:linear-gradient(#ffe66d,#ff9f43); padding:1vh 3vh; border-radius:3vh; 
       border:0.5vh solid white; box-shadow:0 0.8vh 0 #d97706, 0 1vh 2vh rgba(0,0,0,0.2); 
       z-index:20; max-width: 96vw; text-align:center; display:flex; justify-content:center; align-items:center;
+      pointer-events: none; /* FIX: ให้แตะทะลุได้ */
     }
     #prompt-text { 
       display: flex; align-items: center; justify-content: center; 
-      gap: 1.5vw; flex-wrap: nowrap; line-height: 1;
-      font-size: clamp(16px, 5vw, 5vh); /* ขนาดฟอนต์ตอบสนองทั้งความกว้างและความสูง */
+      gap: 1.5vw; flex-wrap: wrap; line-height: 1.2;
+      font-size: clamp(18px, 4.5vw, 4.5vh);
     }
-    .symbol { font-weight: bold; color: #d93030; font-size: 1.2em; }
+    .symbol { font-weight: bold; color: #d93030; font-size: 1.2em; padding: 0 5px; }
     
-    /* ช่องวางคำตอบ (อยู่ตรงกลางจอ) */
     .drop-zone { 
       position:fixed; top: 35%; left:50%; transform:translateX(-50%); 
-      width: 18vw; min-width: 90px; height: 22vh; min-height: 110px; 
+      width: 20vw; min-width: 100px; height: 24vh; min-height: 120px; 
       border:0.5vh dashed rgba(255,255,255,0.8); border-radius:2vh; 
-      display:flex; align-items:center; justify-content:center; 
+      display:flex; flex-direction: column; align-items:center; justify-content:center; 
       background:rgba(255,255,255,0.15); z-index:15; transition:all 0.2s; 
+      pointer-events: none; /* FIX: ให้แตะทะลุได้ */
     }
     .drop-zone.active { border-color:#22c55e; background:rgba(34,197,94,0.3); transform:translateX(-50%) scale(1.1); }
+    .drop-zone-text { color: rgba(255,255,255,0.7); font-weight: bold; font-size: 2.5vh; }
 
     .start-card, .end-card { background:rgba(255,255,255,0.98); border:1vh solid white; border-radius:3vh; padding:3vh; max-width:460px; width:92%; box-shadow:0 0 0 0.6vh #ff6b6b, 0 3vh 5vh rgba(0,0,0,0.3); text-align:center; color:#2c3e50; }
     .game-title { font-size:clamp(28px, 7vw, 48px); animation:titleBounce 2s infinite; }
     @keyframes titleBounce { 0%,100%{transform:scale(1)rotate(-3deg)} 50%{transform:scale(1.08)rotate(3deg)} }
-    .btn-cartoon { padding:2vh 4vh; font-size:clamp(18px, 3vw, 24px); font-weight:700; border-radius:9999px; background:linear-gradient(#ff8a8a,#ff4d4d); color:white; box-shadow:0 1vh 0 #c53030; transition:all 0.1s; width: 100%; }
+    .btn-cartoon { padding:2vh 4vh; font-size:clamp(18px, 3vw, 24px); font-weight:700; border-radius:9999px; background:linear-gradient(#ff8a8a,#ff4d4d); color:white; box-shadow:0 1vh 0 #c53030; transition:all 0.1s; width: 100%; cursor: pointer;}
     .btn-cartoon:active { transform:translateY(0.6vh); box-shadow:0 0.4vh 0 #c53030; }
     
     #video { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); opacity:0.85; z-index:1; pointer-events: none; }
@@ -61,7 +64,7 @@
     #canvas-game { z-index: 10; }
     
     /* เปิดให้ Canvas ตรวจจับการแตะสำหรับมือถือ */
-    #canvas-hand { pointer-events: auto; touch-action: none; }
+    #canvas-hand { pointer-events: auto; touch-action: none; z-index: 25; }
   </style>
 </head>
 <body>
@@ -75,7 +78,6 @@
 
   <div id="game-screen" class="screen hidden">
     <video id="video" playsinline></video>
-    <canvas id="canvas-bg"></canvas>
     <canvas id="canvas-game"></canvas>
     <canvas id="canvas-hand"></canvas>
 
@@ -89,7 +91,7 @@
       </div>
       <div class="hud-pill">
         <span class="label">เวลา</span>
-        <span id="time-val" class="value text-rose-600">90</span>
+        <span id="time-val" class="value text-rose-600">30</span>
       </div>
     </div>
 
@@ -97,16 +99,19 @@
       <div id="prompt-text"></div>
     </div>
 
-    <div id="drop-zone" class="drop-zone"></div>
+    <div id="drop-zone" class="drop-zone">
+        <span class="drop-zone-text">วางที่นี่</span>
+    </div>
 
-    <div id="status" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm z-30 hidden">⏳ กำลังเปิดกล้อง...</div>
+    <div id="status" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full text-sm z-30 hidden pointer-events-none transition-opacity">⏳ กำลังเปิดกล้อง...</div>
   </div>
 
   <div id="end-screen" class="screen hidden">
     <div class="end-card">
       <div id="medal" class="text-7xl mx-auto mb-4">🏆</div>
-      <h2 id="end-title" class="title-font text-4xl font-bold mb-2">เก่งมาก!</h2>
-      <div class="bg-yellow-100 border-4 border-yellow-400 rounded-2xl p-6 my-6">
+      <h2 id="end-title" class="title-font text-4xl font-bold mb-2">หมดเวลา!</h2>
+      <p class="text-slate-500">คะแนนที่คุณทำได้คือ</p>
+      <div class="bg-yellow-100 border-4 border-yellow-400 rounded-2xl p-6 my-4">
         <div id="final-score" class="text-6xl font-bold text-orange-600">0</div>
       </div>
       <button id="restart-btn" class="btn-cartoon">เล่นอีกครั้ง 🔄</button>
@@ -134,7 +139,7 @@ function playTone(freq, duration, delay = 0, type = 'sine') {
   osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + duration);
 }
 
-const ANIMAL_EMOJIS = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐸", "🐵", "🦄"];
+const ANIMAL_EMOJIS = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐸", "🐵", "🦄", "🐧", "🦉"];
 const CARD_COLORS = [
   { fill: ["#ff9999", "#ff2d2d"], stroke: "#aa0000" },
   { fill: ["#ffd699", "#ff8c1a"], stroke: "#cc6600" },
@@ -145,12 +150,14 @@ const CARD_COLORS = [
 ];
 
 let state = {
-  score: 0, timeLeft: 90, running: false, cards: [], floatingScores: [], particles: [], currentAnswer: 0,
+  score: 0, timeLeft: 30, running: false, cards: [], floatingScores: [], particles: [], currentAnswer: 0,
   handX: 0, handY: 0, handActive: false, isPinching: false, isHolding: false, heldCard: null,
-  canvasW: 0, canvasH: 0, dpr: 1
+  canvasW: 0, canvasH: 0, dpr: 1,
+  pointerDown: false // FIX: เพิ่มตัวแปรเช็คว่ากำลังใช้นิ้วแตะอยู่หรือไม่
 };
 
 let usedQuestions = [];
+let timerInterval;
 const canvasGame = document.getElementById('canvas-game');
 const ctxGame = canvasGame.getContext('2d');
 const canvasHand = document.getElementById('canvas-hand');
@@ -173,18 +180,21 @@ window.addEventListener('resize', resize);
 resize();
 
 class AnswerCard {
-  constructor(num, isCorrect, x) {
+  constructor(num, isCorrect, x, colorConfig) {
     this.num = num;
     this.isCorrect = isCorrect;
     this.x = x; 
-    this.y = state.canvasH * 0.78; // วางการ์ดด้านล่างสุด
-    this.w = state.canvasW * 0.15; 
-    this.h = state.canvasH * 0.18;
-    // จำกัดขนาดการ์ดไม่ให้ใหญ่/เล็กเกินไป
-    this.w = Math.max(70, Math.min(this.w, 110));
-    this.h = Math.max(90, Math.min(this.h, 140));
+    this.ox = x; // FIX: บันทึกตำแหน่งตั้งต้นแนวนอน
+    this.y = state.canvasH * 0.82; 
+    this.oy = this.y; // FIX: บันทึกตำแหน่งตั้งต้นแนวตั้ง
     
-    this.colors = CARD_COLORS[Math.floor(Math.random() * CARD_COLORS.length)];
+    this.w = state.canvasW * 0.16; 
+    this.h = state.canvasH * 0.18;
+    this.w = Math.max(75, Math.min(this.w, 120));
+    this.h = Math.max(95, Math.min(this.h, 150));
+    
+    // รับค่าสีมาจากตอนสร้างการ์ด เพื่อไม่ให้สีซ้ำกัน
+    this.colors = colorConfig;
     this.held = false; this.placed = false; this.vanishing = false;
     this.scale = 0.1; this.targetScale = 1; this.alpha = 1;
   }
@@ -192,19 +202,25 @@ class AnswerCard {
     this.scale += (this.targetScale - this.scale) * 0.2;
     if (this.vanishing) {
       this.alpha -= 0.05; this.targetScale = 0; this.y -= 4;
+    } else if (!this.held && !this.placed) {
+      // FIX: ดึงการ์ดกลับไปที่เดิมถ้าไม่ได้ถูกจับอยู่ (Snap-back)
+      this.x += (this.ox - this.x) * 0.15;
+      this.y += (this.oy - this.y) * 0.15;
     }
   }
   draw(ctx) {
     if (this.placed) return; 
     ctx.save();
     ctx.globalAlpha = this.alpha;
-    const x = this.x, y = this.y, w = this.w, h = this.h;
+    const x = this.x, y = this.y, w = this.w * this.scale, h = this.h * this.scale;
     
+    // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.2)";
     ctx.beginPath();
     ctx.roundRect(x - w/2 + 4, y - h/2 + 6, w, h, 15);
     ctx.fill();
 
+    // Card Body
     const grad = ctx.createLinearGradient(x, y - h/2, x, y + h/2);
     grad.addColorStop(0, this.colors.fill[0]); grad.addColorStop(1, this.colors.fill[1]);
     ctx.fillStyle = grad;
@@ -212,15 +228,17 @@ class AnswerCard {
     ctx.roundRect(x - w/2, y - h/2, w, h, 15);
     ctx.fill();
     
+    // Border
     ctx.strokeStyle = this.colors.stroke; ctx.lineWidth = 6;
     ctx.stroke();
 
-    ctx.font = `bold ${h * 0.4}px Fredoka`;
+    // Text
+    ctx.font = `bold ${h * 0.45}px Fredoka`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 8;
-    ctx.strokeText(this.num, x, y);
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = Math.max(4, h*0.06);
+    ctx.strokeText(this.num, x, y + h*0.05);
     ctx.fillStyle = 'white';
-    ctx.fillText(this.num, x, y);
+    ctx.fillText(this.num, x, y + h*0.05);
     ctx.restore();
   }
   hitTest(px, py) {
@@ -231,33 +249,51 @@ class AnswerCard {
 
 function spawnCards() {
   state.cards = [];
-  const correctCard = new AnswerCard(state.currentAnswer, true, 0);
+  
+  // สุ่มสลับตำแหน่งชุดสี (Shuffle) เพื่อให้ได้สีที่ไม่ซ้ำกัน 4 สีแรก
+  const shuffledColors = [...CARD_COLORS].sort(() => Math.random() - 0.5);
+  
+  const correctCard = new AnswerCard(state.currentAnswer, true, 0, shuffledColors[0]);
   const wrongNumbers = new Set();
   while(wrongNumbers.size < 3) {
     let n = state.currentAnswer + (Math.floor(Math.random() * 5) - 2);
-    if (n > 0 && n <= 10 && n !== state.currentAnswer) wrongNumbers.add(n);
+    if (n > 0 && n <= 20 && n !== state.currentAnswer) wrongNumbers.add(n);
   }
-  const allCards = [correctCard, ...Array.from(wrongNumbers).map(n => new AnswerCard(n, false, 0))];
+  
+  const wrongArray = Array.from(wrongNumbers);
+  const allCards = [
+    correctCard, 
+    new AnswerCard(wrongArray[0], false, 0, shuffledColors[1]),
+    new AnswerCard(wrongArray[1], false, 0, shuffledColors[2]),
+    new AnswerCard(wrongArray[2], false, 0, shuffledColors[3])
+  ];
   
   const spacing = state.canvasW / 5;
   const positions = [spacing * 1, spacing * 2, spacing * 3, spacing * 4];
   allCards.sort(() => Math.random() - 0.5);
   allCards.forEach((card, i) => {
     card.x = positions[i];
+    card.ox = positions[i]; // อัปเดตจุดตั้งต้น
     state.cards.push(card);
   });
 }
 
 function newQuestion() {
+  // รีเซ็ตเวลาเป็น 30 วินาทีสำหรับข้อใหม่
+  state.timeLeft = 30;
+  document.getElementById('time-val').textContent = state.timeLeft;
+  document.getElementById('progress').style.width = '100%';
+  document.getElementById('time-val').classList.remove('animate-pulse');
+
   let a, b, attempts = 0;
   do {
-    a = Math.floor(Math.random() * 10) + 1;
-    b = Math.floor(Math.random() * (10 - a)) + 1; // ผลรวมไม่เกิน 10
+    a = Math.floor(Math.random() * 9) + 1;
+    b = Math.floor(Math.random() * (10 - a)) + 1; // ผลรวมไม่เกิน 10 เพื่อไม่ให้โจทย์ยาวไป
     attempts++;
     if (attempts > 100) break; 
   } while (usedQuestions.includes(`${a}+${b}`));
   
-  if (usedQuestions.length >= 30) usedQuestions = []; // ครบ 30 ข้อเริ่มใหม่
+  if (usedQuestions.length >= 25) usedQuestions = [];
   usedQuestions.push(`${a}+${b}`);
   state.currentAnswer = a + b;
   
@@ -265,7 +301,6 @@ function newQuestion() {
   let a2 = ANIMAL_EMOJIS[Math.floor(Math.random() * ANIMAL_EMOJIS.length)];
   while(a2 === a1) a2 = ANIMAL_EMOJIS[Math.floor(Math.random() * ANIMAL_EMOJIS.length)];
   
-  // ใช้ span class symbol เพื่อควบคุมขนาดเครื่องหมาย
   document.getElementById('prompt-text').innerHTML = 
     `<span>${a1.repeat(a)}</span> <span class="symbol">+</span> <span>${a2.repeat(b)}</span> <span class="symbol">= ?</span>`;
   
@@ -277,24 +312,16 @@ function getDropZoneBounds() {
   return { x: dz.left + dz.width/2, y: dz.top + dz.height/2, w: dz.width, h: dz.height };
 }
 
-function checkPlacement() {
-  if (!state.heldCard) return;
-  const dz = getDropZoneBounds();
-  const dx = state.handX - dz.x;
-  const dy = state.handY - dz.y;
-  document.getElementById('drop-zone').classList.toggle('active', Math.abs(dx) < dz.w/2 + 20 && Math.abs(dy) < dz.h/2 + 20);
-}
-
 function createParticles(x, y, correct) {
-  const colors = correct ? ['#fde047', '#22d3ee', '#f472b6', '#ffffff'] : ['#f87171', '#ef4444'];
-  for (let i = 0; i < 80; i++) {
+  const colors = correct ? ['#fde047', '#22d3ee', '#f472b6', '#ffffff'] : ['#f87171', '#ef4444', '#7f1d1d'];
+  for (let i = 0; i < (correct ? 60 : 30); i++) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = 4 + Math.random() * 8.5;
+    const speed = 3 + Math.random() * 9;
     state.particles.push({
-      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4.5,
-      size: 4 + Math.random() * 9, color: colors[Math.floor(Math.random() * colors.length)],
-      life: 1.4, decay: 0.012 + Math.random() * 0.01, isStar: correct && Math.random() > 0.6,
-      rotation: Math.random() * Math.PI, rotSpeed: (Math.random() - 0.5) * 0.2
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 5,
+      size: 4 + Math.random() * 8, color: colors[Math.floor(Math.random() * colors.length)],
+      life: 1.2, decay: 0.015 + Math.random() * 0.02, isStar: correct && Math.random() > 0.5,
+      rotation: Math.random() * Math.PI, rotSpeed: (Math.random() - 0.5) * 0.3
     });
   }
 }
@@ -302,7 +329,7 @@ function createParticles(x, y, correct) {
 function updateParticles() {
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
-    p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.vx *= 0.98; p.life -= p.decay;
+    p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.vx *= 0.95; p.life -= p.decay;
     if (p.isStar) p.rotation += p.rotSpeed;
     if (p.life <= 0) state.particles.splice(i, 1);
   }
@@ -329,13 +356,13 @@ function drawParticles(ctx) {
 }
 
 function createFloatingScore(x, y, text, color) {
-  state.floatingScores.push({ x: x, y: y - 40, text: text, color: color, life: 1.4, scale: 0.6 });
+  state.floatingScores.push({ x: x, y: y - 20, text: text, color: color, life: 1.5, scale: 0.5 });
 }
 
 function updateFloatingScores() {
   for (let i = state.floatingScores.length - 1; i >= 0; i--) {
     const f = state.floatingScores[i];
-    f.y -= 2.3; f.life -= 0.028; f.scale = Math.min(1.15, f.scale + 0.13);
+    f.y -= 2; f.life -= 0.02; f.scale = Math.min(1.2, f.scale + 0.1);
     if (f.life <= 0) state.floatingScores.splice(i, 1);
   }
 }
@@ -343,8 +370,8 @@ function updateFloatingScores() {
 function drawFloatingScores(ctx) {
   ctx.save();
   for (let f of state.floatingScores) {
-    ctx.globalAlpha = f.life * 0.95; ctx.translate(f.x, f.y); ctx.scale(f.scale, f.scale);
-    ctx.font = `bold 46px Fredoka`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = Math.max(0, f.life); ctx.translate(f.x, f.y); ctx.scale(f.scale, f.scale);
+    ctx.font = `bold 42px Fredoka`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeStyle = 'white'; ctx.lineWidth = 8; ctx.strokeText(f.text, 0, 0);
     ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0);
   }
@@ -353,13 +380,17 @@ function drawFloatingScores(ctx) {
 
 // ================== ระบบจับมือและระบบแตะ ==================
 function initHands() {
+  if (hands) return; // ป้องกันการโหลดซ้ำ
   hands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}` });
-  hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.82, minTrackingConfidence: 0.78 });
+  hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.7, minTrackingConfidence: 0.7 });
   hands.onResults(onResults);
 }
 
 function onResults(results) {
   if (!state.running) return;
+  // FIX: ถ้าผู้ใช้กำลังเอานิ้วแตะจออยู่ ให้ข้ามการรับค่าจากกล้องไปเลย เพื่อไม่ให้แย่งกันควบคุม
+  if (state.pointerDown) return; 
+
   const status = document.getElementById('status');
   if (results.multiHandLandmarks?.length > 0) {
     const lm = results.multiHandLandmarks[0];
@@ -368,16 +399,17 @@ function onResults(results) {
     state.handActive = true;
     const dist = Math.hypot(lm[8].x - lm[4].x, lm[8].y - lm[4].y); 
     state.isPinching = dist < 0.055;
-    status.textContent = state.isPinching ? "🤏 หยิบการ์ด!" : "👆 กางนิ้วเพื่อหยิบการ์ด";
-    status.style.background = "rgba(16,185,129,0.9)";
+    
+    if(!status.classList.contains('hidden')){
+      status.textContent = state.isPinching ? "🤏 กำลังหยิบ" : "👆 กางนิ้วเพื่อหยิบ";
+      status.style.background = "rgba(16,185,129,0.9)";
+    }
   } else {
     state.handActive = false; state.isPinching = false;
-    status.textContent = "✋ ยื่นมือเข้าหากล้อง";
-    status.style.background = "rgba(239,68,68,0.9)";
   }
 }
 
-// เพิ่มการรองรับการแตะด้วยนิ้ว (Touch & Mouse)
+// FIX: ปรับปรุงระบบ Touch & Mouse 
 function getEventPos(e) {
   if (e.touches && e.touches.length > 0) {
     return { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -387,25 +419,29 @@ function getEventPos(e) {
 
 function handlePointerDown(e) {
   const pos = getEventPos(e);
+  state.pointerDown = true; // ล็อคให้รู้ว่าใช้ Touch
   state.handX = pos.x; state.handY = pos.y;
-  state.handActive = true; state.isPinching = true; // จำลองการหยิบ
+  state.handActive = true; state.isPinching = true; 
 }
 function handlePointerMove(e) {
-  if (!state.handActive) return;
+  if (!state.pointerDown) return;
   const pos = getEventPos(e);
   state.handX = pos.x; state.handY = pos.y;
 }
 function handlePointerUp() {
-  state.isPinching = false; // จำลองการปล่อย
+  state.pointerDown = false;
+  state.isPinching = false; 
+  // ไม่บังคับ handActive = false เผื่อกล้องยังจับอยู่จะได้ทำงานต่อได้เนียนๆ
 }
 
 canvasHand.addEventListener('mousedown', handlePointerDown);
-canvasHand.addEventListener('mousemove', handlePointerMove);
+window.addEventListener('mousemove', handlePointerMove); // ให้เลื่อนเม้าส์เร็วๆ แล้วไม่หลุดกรอบ
 window.addEventListener('mouseup', handlePointerUp);
 
 canvasHand.addEventListener('touchstart', (e) => { e.preventDefault(); handlePointerDown(e); }, { passive: false });
-canvasHand.addEventListener('touchmove', (e) => { e.preventDefault(); handlePointerMove(e); }, { passive: false });
+window.addEventListener('touchmove', (e) => { if(state.pointerDown) e.preventDefault(); handlePointerMove(e); }, { passive: false });
 window.addEventListener('touchend', handlePointerUp);
+window.addEventListener('touchcancel', handlePointerUp);
 
 // ================== Game Loop ==================
 function gameLoop() {
@@ -413,8 +449,22 @@ function gameLoop() {
   ctxGame.clearRect(0, 0, state.canvasW, state.canvasH);
   ctxHand.clearRect(0, 0, state.canvasW, state.canvasH);
 
+  const dz = getDropZoneBounds();
+  const dx = state.handX - dz.x;
+  const dy = state.handY - dz.y;
+  const inDropZone = Math.abs(dx) < dz.w/2 && Math.abs(dy) < dz.h/2;
+  
+  // จัดการสถานะกล่องวางคำตอบ
+  if (state.isHolding && inDropZone) {
+      document.getElementById('drop-zone').classList.add('active');
+  } else {
+      document.getElementById('drop-zone').classList.remove('active');
+  }
+
+  // Logic การหยิบและวาง
   if (state.isPinching && state.handActive) {
     if (!state.isHolding) {
+      // ตรวจจับการหยิบการ์ด
       for (let i = state.cards.length - 1; i >= 0; i--) {
         if (state.cards[i].hitTest(state.handX, state.handY)) {
           state.heldCard = state.cards[i];
@@ -425,68 +475,67 @@ function gameLoop() {
         }
       }
     } else if (state.heldCard) {
+      // ลากการ์ด
       state.heldCard.x = state.handX;
       state.heldCard.y = state.handY;
-      checkPlacement();
     }
   } else {
+    // ปล่อยมือ
     if (state.isHolding && state.heldCard) {
-      const dz = getDropZoneBounds();
-      const dx = state.handX - dz.x;
-      const dy = state.handY - dz.y;
       document.getElementById('drop-zone').classList.remove('active');
       
-      if (Math.abs(dx) < dz.w/2 + 20 && Math.abs(dy) < dz.h/2 + 20) {
+      // ถ้าปล่อยในกล่อง
+      if (inDropZone) {
         playSound('pop');
         createParticles(dz.x, dz.y, state.heldCard.isCorrect);
         
         if (state.heldCard.isCorrect) {
           playSound('correct');
           state.score += 10;
-          state.timeLeft = Math.min(90, state.timeLeft + 1);
           document.getElementById('score-val').textContent = state.score;
-          document.getElementById('time-val').textContent = state.timeLeft;
-          createFloatingScore(dz.x, dz.y - 45, '+10 ✨', '#22c55e');
+          createFloatingScore(dz.x, dz.y, '+10 ✨', '#22c55e');
           state.heldCard.placed = true; 
-          state.heldCard = null;
-          state.isHolding = false;
-          newQuestion();
+          newQuestion(); // ฟังก์ชันนี้จะรีเซ็ตเวลากลับไป 30 วินาที
         } else {
           playSound('wrong');
           state.score = Math.max(0, state.score - 5);
           document.getElementById('score-val').textContent = state.score;
-          createFloatingScore(dz.x, dz.y - 45, '-5', '#ef4444');
+          createFloatingScore(dz.x, dz.y, '-5 ❌', '#ef4444');
           state.heldCard.vanishing = true; 
-          state.heldCard = null;
-          state.isHolding = false;
         }
       } else {
+        // ปล่อยนอกกล่อง ให้การ์ดเด้งกลับ (โค้ดจัดการใน update() ของ class)
         state.heldCard.held = false;
-        state.heldCard = null;
-        state.isHolding = false;
       }
+      
+      state.heldCard = null;
+      state.isHolding = false;
     }
   }
 
+  // วาดการ์ด (วาดใบที่ไม่ได้จับก่อน ใบที่จับอยู่จะวาดทีหลังจะได้อยู่บนสุด)
   for (let i = state.cards.length - 1; i >= 0; i--) {
     const c = state.cards[i];
     c.update();
-    c.draw(ctxGame);
+    if (!c.held) c.draw(ctxGame);
     if (c.vanishing && c.alpha <= 0) state.cards.splice(i, 1);
   }
+  if (state.heldCard) state.heldCard.draw(ctxGame);
 
-  updateParticles();
-  drawParticles(ctxGame);
-  updateFloatingScores();
-  drawFloatingScores(ctxGame);
+  updateParticles(); drawParticles(ctxGame);
+  updateFloatingScores(); drawFloatingScores(ctxGame);
 
+  // วาด Cursor ชี้ตำแหน่งมือ
   if (state.handActive) {
-    ctxHand.strokeStyle = state.isPinching ? '#22c55e' : '#eab308';
-    ctxHand.lineWidth = 6;
-    ctxHand.beginPath(); ctxHand.arc(state.handX, state.handY, 34, 0, Math.PI * 2); ctxHand.stroke();
+    ctxHand.strokeStyle = state.isPinching ? '#22c55e' : '#facc15';
+    ctxHand.lineWidth = Math.max(3, state.canvasW * 0.005);
+    ctxHand.beginPath(); ctxHand.arc(state.handX, state.handY, 30, 0, Math.PI * 2); ctxHand.stroke();
+    ctxHand.fillStyle = state.isPinching ? 'rgba(34,197,94,0.4)' : 'rgba(250,204,21,0.4)';
+    ctxHand.fill();
+    
     if (state.isPinching) {
       ctxHand.fillStyle = '#22c55e';
-      ctxHand.beginPath(); ctxHand.arc(state.handX, state.handY, 16, 0, Math.PI * 2); ctxHand.fill();
+      ctxHand.beginPath(); ctxHand.arc(state.handX, state.handY, 12, 0, Math.PI * 2); ctxHand.fill();
     }
   }
   
@@ -494,11 +543,16 @@ function gameLoop() {
 }
 
 function startTimer() {
-  setInterval(() => {
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
     if (!state.running) return;
     state.timeLeft--;
     document.getElementById('time-val').textContent = state.timeLeft;
-    document.getElementById('progress').style.width = (state.timeLeft / 90 * 100) + '%';
+    document.getElementById('progress').style.width = (state.timeLeft / 30 * 100) + '%';
+    
+    if(state.timeLeft <= 5) document.getElementById('time-val').classList.add('animate-pulse');
+    else document.getElementById('time-val').classList.remove('animate-pulse');
+
     if (state.timeLeft <= 0) endGame();
   }, 1000);
 }
@@ -506,7 +560,7 @@ function startTimer() {
 async function startCamera() {
   const status = document.getElementById('status');
   status.classList.remove('hidden');
-  status.textContent = "📷 กำลังขอสิทธิ์กล้อง...";
+  status.textContent = "📷 กำลังเชื่อมต่อกล้อง... (สามารถใช้นิ้วเล่นได้เลย)";
   try {
     initHands();
     camera = new Camera(videoEl, {
@@ -514,35 +568,46 @@ async function startCamera() {
       width: 640, height: 480
     });
     await camera.start();
-    status.textContent = "👆 ยื่นมือเข้าหากล้อง (หรือใช้นิ้วแตะ)";
-    setTimeout(() => status.classList.add('hidden'), 3000);
-    return true;
+    status.textContent = "✅ กล้องพร้อมใช้งาน";
+    setTimeout(() => {
+        status.style.opacity = '0';
+        setTimeout(() => status.classList.add('hidden'), 500);
+    }, 2000);
   } catch (e) {
-    status.innerHTML = "❌ ไม่ได้เปิดกล้อง<br>สามารถใช้นิ้วแตะจอเล่นได้เลย";
-    setTimeout(() => status.classList.add('hidden'), 4000);
-    return false;
+    console.warn("Camera not available or permission denied:", e);
+    status.innerHTML = "❌ ไม่สามารถเปิดกล้องได้<br>กรุณาใช้นิ้วหรือเม้าส์เล่น";
+    setTimeout(() => {
+        status.style.opacity = '0';
+        setTimeout(() => status.classList.add('hidden'), 500);
+    }, 4000);
   }
 }
 
 function startGame() {
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('game-screen').classList.remove('hidden');
-  state.score = 0; state.timeLeft = 90; state.cards = []; state.floatingScores = []; state.particles = [];
+  
+  state.score = 0; 
+  state.cards = []; state.floatingScores = []; state.particles = [];
+  state.isHolding = false; state.heldCard = null; state.pointerDown = false;
   usedQuestions = []; 
+  
   document.getElementById('score-val').textContent = '0';
-  document.getElementById('time-val').textContent = '90';
-  document.getElementById('progress').style.width = '100%';
+  document.getElementById('status').style.opacity = '1';
+  
   state.running = true;
-  newQuestion();
+  newQuestion(); // ระบบจะเซ็ตเวลาตั้งต้นเป็น 30 วิ และอัปเดต UI ให้จากในนี้เลย
   initAudio();
   playSound('click');
-  startCamera(); // เปิดกล้องเบาๆ ไม่บังคับ (หากใช้มือถือแตะจะไม่ต้องรอ)
+  startCamera(); 
+  
   requestAnimationFrame(gameLoop);
   startTimer();
 }
 
 function endGame() {
   state.running = false;
+  clearInterval(timerInterval);
   document.getElementById('game-screen').classList.add('hidden');
   document.getElementById('end-screen').classList.remove('hidden');
   document.getElementById('final-score').textContent = state.score;
@@ -550,7 +615,10 @@ function endGame() {
 }
 
 document.getElementById('start-btn').addEventListener('click', startGame);
-document.getElementById('restart-btn').addEventListener('click', () => location.reload());
+document.getElementById('restart-btn').addEventListener('click', () => {
+    document.getElementById('end-screen').classList.add('hidden');
+    startGame();
+});
 </script>
 </body>
 </html>
